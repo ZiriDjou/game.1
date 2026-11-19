@@ -12,6 +12,12 @@ class Monster:
         self.knockback_timer = 0
         self.knockback_direction = 1
         self.pause_timer = 0
+        self.points = 10
+        self.minutes_reward = 1
+        self.color = (180, 40, 60)
+        self.knockback_timer = 0
+        self.knockback_direction = 1
+        self.pause_timer = 0
 
     def take_hit(self, amount, direction):
         self.health -= amount

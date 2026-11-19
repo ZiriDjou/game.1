@@ -4,11 +4,16 @@ from views.game_over_view import GameOverView
 from settings import SCREEN_WIDTH, SCREEN_HEIGHT, FPS, GROUND_Y, LEVEL_WIDTH
 from views.camera import Camera
 from models.player import Player
-from models.monster import Monster
+
 from views.player_view import PlayerView
-from views.monster_view import MonsterView
+
 from controllers.input_controller import InputController
 from views.background_view import BackgroundView
+from factories.monster_factory import TicklerFactory, BorrowerFactory
+from factories.theme_factory import FrozenTownTheme
+
+
+
 
 class GameController:
     def __init__(self):
@@ -17,24 +22,24 @@ class GameController:
         pygame.display.set_caption("THE DAY THAT NEVER ENDED")
         self.clock = pygame.time.Clock()
         self.running = True
-
         self.camera = Camera()
         self.input_controller = InputController()
+
+        self.theme = FrozenTownTheme()
+        self.monster_factory = TicklerFactory()
 
         self.reset()
 
         self.hero_view = PlayerView()
-        self.monster_view = MonsterView()
+        self.monster_view = self.theme.create_monster_view()
         self.hud_view = HUDView()
-        self.background_view = BackgroundView()
+        self.background_view = self.theme.create_background_view()
         self.game_over_view = GameOverView()
-
-        self.markers = [pygame.Rect(x, 540, 40, 80) for x in range(400, LEVEL_WIDTH, 400)]
 
 
     def reset(self):
         self.hero = Player("Ava")
-        self.monster = Monster(1000)
+        self.monster = self.monster_factory.create_monster(1000)
         self.game_over = False
 
 

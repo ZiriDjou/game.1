@@ -20,6 +20,7 @@ class Player:
         self.invincible_timer = 0
         self.knockback_timer = 0
         self.knockback_direction = 1
+        self.is_moving = False
 
     # take_damage, get_hurt, attack, heal, is_alive, add_minutes:
     # copy them over EXACTLY as they are in your old file.
@@ -60,6 +61,7 @@ class Player:
 
     def update(self, move_direction, jump_held):
         # move_direction: -1 = left, 0 = none, 1 = right
+        self.is_moving = False
         if self.invincible_timer > 0:
             self.invincible_timer -= 1
 
@@ -71,6 +73,7 @@ class Player:
             if move_direction != 0:
                 self.rect.x += self.speed * move_direction
                 self.facing = move_direction
+                self.is_moving = True
 
             if self.rect.left < 0:
                 self.rect.left = 0
