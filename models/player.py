@@ -22,8 +22,7 @@ class Player:
         self.knockback_direction = 1
         self.is_moving = False
 
-    # take_damage, get_hurt, attack, heal, is_alive, add_minutes:
-    # copy them over EXACTLY as they are in your old file.
+    
 
     def take_damage(self, amount):
         self.health = self.health - amount

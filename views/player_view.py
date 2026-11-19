@@ -1,8 +1,8 @@
 import os
 import pygame
 
-FRAME_HEIGHT = 90      # on-screen height of the character
-FRAMES_PER_STEP = 6    # bigger number = slower animation
+FRAME_HEIGHT = 90      
+FRAMES_PER_STEP = 6   # big frame slow animation
 
 
 class PlayerView:
@@ -32,12 +32,12 @@ class PlayerView:
             name = "run"
         else:
             name = "idle"
-        if not self.animations[name]:  # no frames for it, fall back to idle
+        if not self.animations[name]:  # no frames for it go back to idle
             name = "idle"
         return name
 
     def draw(self, screen, camera, player):
-        if player.invincible_timer % 6 >= 3:  # blink while invincible
+        if player.invincible_timer % 6 >= 3:  # blink motion while invincible
             return
 
         name = self.choose_animation(player)

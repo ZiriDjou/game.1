@@ -6,7 +6,7 @@ class Monster:
     def __init__(self, x):
         self.rect = pygame.Rect(x, GROUND_Y - 50, 50, 50)
         self.speed = 2
-        self.direction = 1  # 1 is right, -1 is left
+        self.direction = 1  # 1 is right -1 is left
         self.health = 4
         self.points = 10
         self.knockback_timer = 0

@@ -12,7 +12,6 @@ class BackgroundView:
         self.layers = [(self.far, 0.2), (self.near, 0.5)]
 
     def layer_width(self, factor):
-        # slower layers move less, so they can be narrower than the level
         return int(SCREEN_WIDTH + (LEVEL_WIDTH - SCREEN_WIDTH) * factor)
 
     def make_sky(self):
