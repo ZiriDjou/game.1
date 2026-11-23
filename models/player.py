@@ -1,19 +1,22 @@
 import pygame
-from settings import LEVEL_WIDTH, GROUND_Y
+from settings import (
+    LEVEL_WIDTH, GROUND_Y, PLAYER_MAX_HEALTH, PLAYER_SPEED, PLAYER_JUMP_STRENGTH,
+    GRAVITY, INVINCIBLE_FRAMES, ATTACK_RANGE, KNOCKBACK_SPEED, KNOCKBACK_FRAMES,
+)
 
 
 class Player:
     def __init__(self, name):
         self.name = name
-        self.health = 5
-        self.max_health = 5
+        self.health = PLAYER_MAX_HEALTH
+        self.max_health =PLAYER_MAX_HEALTH
         self.score = 0
         self.minutes = 0
         self.rect = pygame.Rect(100, 500, 50, 80)
-        self.speed = 5
+        self.speed = PLAYER_SPEED
         self.velocity_y = 0
-        self.gravity = 1
-        self.jump_strength = -18
+        self.gravity = GRAVITY
+        self.jump_strength = PLAYER_JUMP_STRENGTH
         self.on_ground = False
         self.ground_y = GROUND_Y
         self.facing = 1
@@ -21,6 +24,8 @@ class Player:
         self.knockback_timer = 0
         self.knockback_direction = 1
         self.is_moving = False
+        self.state = "idle"   # idle / run / jump
+        self.anim_time = 0    # frames spent in the current state
 
     
 
@@ -28,7 +33,7 @@ class Player:
         self.health = self.health - amount
         if self.health < 0:
             self.health = 0
-        print(self.name, "was hit! Health is now", self.health)
+        
 
     def get_hurt(self, amount, direction):
         if not self.is_alive():
@@ -36,27 +41,47 @@ class Player:
         if self.invincible_timer > 0:
             return
         self.take_damage(amount)
-        self.invincible_timer = 60
-        self.knockback_timer = 10
+        self.invincible_timer = INVINCIBLE_FRAMES
+        self.knockback_timer = KNOCKBACK_FRAMES
         self.knockback_direction = direction
 
     def attack(self):
         if self.facing == 1:
-            return pygame.Rect(self.rect.right, self.rect.y, 40, self.rect.height)
-        return pygame.Rect(self.rect.left - 40, self.rect.y, 40, self.rect.height)
+            return pygame.Rect(self.rect.right, self.rect.y, ATTACK_RANGE, self.rect.height)
+        return pygame.Rect(self.rect.left - ATTACK_RANGE, self.rect.y, ATTACK_RANGE, self.rect.height)
 
     def heal(self, amount):
         self.health = self.health + amount
         if self.health > self.max_health:
             self.health = self.max_health
-        print(self.name, "healed! health is now", self.health)
+        
 
     def is_alive(self):
         return self.health > 0
 
+    def add_score(self, amount):
+        self.score = self.score + amount
+
     def add_minutes(self, amount):
         self.minutes = self.minutes + amount
-        print(self.name, "has survived for", self.minutes, "minutes")
+        
+
+
+    def keep_inside_level(self):
+        if self.rect.left < 0:
+            self.rect.left = 0
+        if self.rect.right > LEVEL_WIDTH:
+            self.rect.right = LEVEL_WIDTH
+
+    def apply_gravity(self):
+        self.velocity_y += self.gravity
+        self.rect.y += self.velocity_y
+        if self.rect.bottom >= self.ground_y:
+            self.rect.bottom = self.ground_y
+            self.velocity_y = 0
+            self.on_ground = True
+        else:
+            self.on_ground = False
 
     def update(self, move_direction, jump_held):
         # move_direction: -1 = left, 0 = none, 1 = right
@@ -65,29 +90,28 @@ class Player:
             self.invincible_timer -= 1
 
         if self.knockback_timer > 0:
-            self.rect.x += 8 * self.knockback_direction
+            self.rect.x += KNOCKBACK_SPEED* self.knockback_direction
             self.knockback_timer -= 1
-
-        if self.knockback_timer == 0:
+        else:
             if move_direction != 0:
                 self.rect.x += self.speed * move_direction
                 self.facing = move_direction
                 self.is_moving = True
-
-            if self.rect.left < 0:
-                self.rect.left = 0
-            if self.rect.right > LEVEL_WIDTH:
-                self.rect.right = LEVEL_WIDTH
-
             if jump_held and self.on_ground:
                 self.velocity_y = self.jump_strength
 
-            self.velocity_y += self.gravity
-            self.rect.y += self.velocity_y
+        self.keep_inside_level()
+        self.apply_gravity()
+        self.update_animation()
 
-            if self.rect.bottom >= self.ground_y:
-                self.rect.bottom = self.ground_y
-                self.velocity_y = 0
-                self.on_ground = True
-            else:
-                self.on_ground = False
+    def update_animation(self):
+        if not self.on_ground:
+            new_state = "jump"
+        elif self.is_moving:
+            new_state = "run"
+        else:
+            new_state = "idle"
+        if new_state != self.state:
+            self.state = new_state
+            self.anim_time = 0
+        self.anim_time += 1

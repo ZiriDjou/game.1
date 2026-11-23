@@ -1,10 +1,13 @@
+from abc import ABC, abstractmethod
 from models.monsters import Tickler, Borrower
 
 
-class MonsterFactory:
-    """Creator: says that every factory must be able to create a monster."""
+class MonsterFactory(ABC):
+    """Creator: every factory must be able to create a monster."""
+
+    @abstractmethod
     def create_monster(self, x):
-        raise NotImplementedError
+        pass
 
 
 class TicklerFactory(MonsterFactory):
