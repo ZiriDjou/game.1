@@ -1,7 +1,9 @@
 import pygame
+from models.projectile import Projectile
+from models.collision import move_x
 from settings import (
     LEVEL_WIDTH, GROUND_Y, PLAYER_MAX_HEALTH, PLAYER_SPEED, PLAYER_JUMP_STRENGTH,
-    GRAVITY, INVINCIBLE_FRAMES, ATTACK_RANGE, KNOCKBACK_SPEED, KNOCKBACK_FRAMES,
+    GRAVITY, INVINCIBLE_FRAMES, SHOOT_COOLDOWN, KNOCKBACK_SPEED, KNOCKBACK_FRAMES,
 )
 
 
@@ -10,7 +12,7 @@ class Player:
         self.name = name
         self.health = PLAYER_MAX_HEALTH
         self.max_health =PLAYER_MAX_HEALTH
-        self.score = 0
+        
         self.minutes = 0
         self.rect = pygame.Rect(100, 500, 50, 80)
         self.speed = PLAYER_SPEED
@@ -21,6 +23,7 @@ class Player:
         self.ground_y = GROUND_Y
         self.facing = 1
         self.invincible_timer = 0
+        self.shoot_timer=0
         self.knockback_timer = 0
         self.knockback_direction = 1
         self.is_moving = False
@@ -45,10 +48,15 @@ class Player:
         self.knockback_timer = KNOCKBACK_FRAMES
         self.knockback_direction = direction
 
-    def attack(self):
+    def shoot(self):
+        if self.shoot_timer > 0 or not self.is_alive():
+            return None
+        self.shoot_timer = SHOOT_COOLDOWN
         if self.facing == 1:
-            return pygame.Rect(self.rect.right, self.rect.y, ATTACK_RANGE, self.rect.height)
-        return pygame.Rect(self.rect.left - ATTACK_RANGE, self.rect.y, ATTACK_RANGE, self.rect.height)
+            x = self.rect.right
+        else:
+            x = self.rect.left
+        return Projectile(x, self.rect.centery - 10, self.facing)
 
     def heal(self, amount):
         self.health = self.health + amount
@@ -59,8 +67,7 @@ class Player:
     def is_alive(self):
         return self.health > 0
 
-    def add_score(self, amount):
-        self.score = self.score + amount
+    
 
     def add_minutes(self, amount):
         self.minutes = self.minutes + amount
@@ -73,37 +80,47 @@ class Player:
         if self.rect.right > LEVEL_WIDTH:
             self.rect.right = LEVEL_WIDTH
 
-    def apply_gravity(self):
+    def apply_gravity(self, solids):
         self.velocity_y += self.gravity
         self.rect.y += self.velocity_y
+        self.on_ground = False
+
+        for solid in solids:
+            if self.rect.colliderect(solid):
+                if self.velocity_y > 0:      # falling: land on top
+                    self.rect.bottom = solid.top
+                    self.on_ground = True
+                elif self.velocity_y < 0:    # rising: bump the head
+                    self.rect.top = solid.bottom
+                self.velocity_y = 0
+
         if self.rect.bottom >= self.ground_y:
             self.rect.bottom = self.ground_y
             self.velocity_y = 0
             self.on_ground = True
-        else:
-            self.on_ground = False
 
-    def update(self, move_direction, jump_held):
+    def update(self, move_direction, jump_held, solids):
         # move_direction: -1 = left, 0 = none, 1 = right
         self.is_moving = False
         if self.invincible_timer > 0:
             self.invincible_timer -= 1
+        if self.shoot_timer > 0:
+            self.shoot_timer -= 1
 
         if self.knockback_timer > 0:
-            self.rect.x += KNOCKBACK_SPEED* self.knockback_direction
+            move_x(self.rect, KNOCKBACK_SPEED * self.knockback_direction, solids)
             self.knockback_timer -= 1
         else:
             if move_direction != 0:
-                self.rect.x += self.speed * move_direction
+                move_x(self.rect, self.speed * move_direction, solids)
                 self.facing = move_direction
                 self.is_moving = True
             if jump_held and self.on_ground:
                 self.velocity_y = self.jump_strength
 
         self.keep_inside_level()
-        self.apply_gravity()
+        self.apply_gravity(solids)
         self.update_animation()
-
     def update_animation(self):
         if not self.on_ground:
             new_state = "jump"

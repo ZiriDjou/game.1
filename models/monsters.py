@@ -16,7 +16,7 @@ class Borrower(Monster):  # slow and tough
         super().__init__(x)
         self.speed = 2
         self.health = 6
-        self.points = 30
+        
         self.minutes_reward = 3
         
         self.kind = "borrower"

@@ -5,10 +5,9 @@ class CharacterGroup:
     def add(self, character):
         self.members.append(character)
 
-    def update(self):
+    def update(self, *args):
         for character in self.members:
-            character.update()
-
+            character.update(*args)
     def remove_dead(self):
         self.members = [c for c in self.members if c.is_alive()]
 

@@ -27,7 +27,6 @@ class HUDView:
             heart = self.heart_full if i < player.health else self.heart_empty
             screen.blit(heart, (20 + i * 40, 20))
 
-        text = self.font.render("Score: " + str(player.score), True, (230, 190, 90))
-        screen.blit(text, (20, 64))
+        
         minutes_text = self.font.render("Minutes: " + str(player.minutes), True, (255, 235, 170))
-        screen.blit(minutes_text, (20, 94))
+        screen.blit(minutes_text, (20, 64))

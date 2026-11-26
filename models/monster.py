@@ -1,5 +1,7 @@
 
 import pygame
+from models.reward import Reward
+from models.collision import move_x
 from settings import LEVEL_WIDTH, GROUND_Y, KNOCKBACK_SPEED, KNOCKBACK_FRAMES, MONSTER_PAUSE_FRAMES
 
 class Monster:
@@ -8,7 +10,7 @@ class Monster:
         self.speed = 2
         self.direction = 1  # 1 is right -1 is left
         self.health = 4
-        self.points = 10
+        
         self.minutes_reward = 1
         
         self.knockback_timer = 0
@@ -25,6 +27,10 @@ class Monster:
         self.knockback_timer = KNOCKBACK_FRAMES
         self.knockback_direction = direction
 
+
+    def drop_reward(self):
+        return Reward(self.rect.centerx, self.rect.centery, self.minutes_reward)
+
     def is_alive(self):
         return self.health > 0
 
@@ -34,9 +40,9 @@ class Monster:
         if self.rect.right > LEVEL_WIDTH:
             self.rect.right = LEVEL_WIDTH
 
-    def move(self):
+    def move(self, solids):
         if self.knockback_timer > 0:
-            self.rect.x += KNOCKBACK_SPEED * self.knockback_direction
+            move_x(self.rect, KNOCKBACK_SPEED * self.knockback_direction, solids)
             self.keep_inside_level()
             self.knockback_timer -= 1
             if self.knockback_timer == 0:
@@ -47,8 +53,8 @@ class Monster:
             self.pause_timer -= 1
             return
 
-        self.rect.x += self.speed * self.direction
-        if self.rect.left <= 0 or self.rect.right >= LEVEL_WIDTH:
+        blocked = move_x(self.rect, self.speed * self.direction, solids)
+        if blocked or self.rect.left <= 0 or self.rect.right >= LEVEL_WIDTH:
             self.direction = -self.direction
         self.keep_inside_level()
 
@@ -64,6 +70,6 @@ class Monster:
             self.anim_time = 0
         self.anim_time += 1
 
-    def update(self):
-        self.move()
+    def update(self, solids):
+        self.move(solids)
         self.update_animation()
