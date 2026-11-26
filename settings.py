@@ -28,6 +28,6 @@ MONSTER_PAUSE_FRAMES = 120
 
 # Shooting
 BULLET_SPEED = 12
-BULLET_LIFETIME = 60    # frames before a bullet disappears
+BULLET_LIFETIME = 60    # frames before a bullet disapear
 BULLET_DAMAGE = 1
 SHOOT_COOLDOWN = 10     # frames between two shots

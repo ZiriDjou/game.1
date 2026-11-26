@@ -14,7 +14,7 @@ DEFAULT_COLOR = (180, 40, 60)
 
 class MonsterView:
     def __init__(self):
-        self.cache = {}  # (kind, state) -> list of frames
+        self.cache = {}  # (kind, state) > list of frames (honestly idk what this part is for)
 
     def frames_for(self, kind, state):
         key = (kind, state)

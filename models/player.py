@@ -27,7 +27,7 @@ class Player:
         self.knockback_timer = 0
         self.knockback_direction = 1
         self.is_moving = False
-        self.state = "idle"   # idle / run / jump
+        self.state = "idle"   # idle or run or jump the possible states
         self.anim_time = 0    # frames spent in the current state
 
     
@@ -87,10 +87,10 @@ class Player:
 
         for solid in solids:
             if self.rect.colliderect(solid):
-                if self.velocity_y > 0:      # falling: land on top
+                if self.velocity_y > 0:      # falling land on top
                     self.rect.bottom = solid.top
                     self.on_ground = True
-                elif self.velocity_y < 0:    # rising: bump the head
+                elif self.velocity_y < 0:    # rising bump the head
                     self.rect.top = solid.bottom
                 self.velocity_y = 0
 

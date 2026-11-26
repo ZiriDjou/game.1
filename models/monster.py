@@ -17,7 +17,7 @@ class Monster:
         self.knockback_direction = 1
         self.pause_timer = 0
         self.kind = "monster"
-        self.state = "walk"   # walk / idle / hurt
+        self.state = "walk"   # walk or idle or hurt
         self.anim_time = 0
 
     def take_hit(self, amount, direction):

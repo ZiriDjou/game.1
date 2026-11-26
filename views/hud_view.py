@@ -8,7 +8,7 @@ class HUDView:
         self.heart_empty = self.make_heart(34, (65, 45, 70), False)
 
     def make_heart(self, size, color, shine):
-        big = size * 4  # draw big, then shrink = smooth edges
+        big = size * 4  # draw it big then shrink = smooth edges
         surf = pygame.Surface((big, big), pygame.SRCALPHA)
         r = int(big * 0.22)
         pygame.draw.circle(surf, color, (int(big * 0.3), int(big * 0.35)), r)

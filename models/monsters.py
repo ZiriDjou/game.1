@@ -11,7 +11,7 @@ class Tickler(Monster):  # fast and weak
         self.kind = "tickler"     
 
 
-class Borrower(Monster):  # slow and tough
+class Borrower(Monster):  # slow and wa3r
     def __init__(self, x):
         super().__init__(x)
         self.speed = 2

@@ -13,11 +13,9 @@ class ThemeFactory(ABC):
     @abstractmethod
     def create_monster_view(self):
         pass
-
-
 class FrozenTownTheme(ThemeFactory):
     def create_background_view(self):
         return BackgroundView()
 
     def create_monster_view(self):
-        return MonsterView()
+        return MonsterView()   # i should add more themes

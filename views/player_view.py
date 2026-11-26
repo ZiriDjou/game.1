@@ -15,13 +15,13 @@ class PlayerView:
             "jump": self.load_frames("jump"),
         }
 
-        if not self.animations["idle"]:   #Before, if the idle images were missing, the game would start and then crash later with a confusing ZeroDivisionError inside the drawing code. Now it stops immediately and tells you exactly what’s wrong and where it looked. In my test it printed: “No idle frames found in .../assets/player (expected idle_0.png, idle_1.png, ...)”. This is called failing early with a clear message.
+        if not self.animations["idle"]:   
             raise FileNotFoundError(
                 "No idle frames found in " + os.path.join(ASSETS_DIR, "player")
                 + " (expected idle_0.png, idle_1.png, ...)"
             )
 
-    def load_frames(self, name): # It does the same job as before (load idle_0, idle_1, ... until one is missing). The only difference is os.path.join, which glues the folder names together correctly on any computer.
+    def load_frames(self, name): 
         frames = []
         i = 0
         while True:
@@ -35,7 +35,7 @@ class PlayerView:
         return frames
 
     def draw(self, screen, camera, player):
-        if player.invincible_timer % 6 >= 3:  # blink while invincible
+        if player.invincible_timer % 6 >= 3:  # blinking feature
             return
 
         frames = self.animations[player.state] or self.animations["idle"]
