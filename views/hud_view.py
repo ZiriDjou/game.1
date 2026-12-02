@@ -22,11 +22,14 @@ class HUDView:
             pygame.draw.circle(surf, (255, 170, 185), (int(big * 0.28), int(big * 0.3)), int(big * 0.07))
         return pygame.transform.smoothscale(surf, (size, size))
 
-    def draw(self, screen, player):
+    def draw(self, screen, player, required_minutes):
         for i in range(player.max_health):
             heart = self.heart_full if i < player.health else self.heart_empty
             screen.blit(heart, (20 + i * 40, 20))
 
-        
-        minutes_text = self.font.render("Minutes: " + str(player.minutes), True, (255, 235, 170))
+        minutes_text = self.font.render(
+            "Lost Minutes: " + str(player.minutes) + " / " + str(required_minutes),
+            True,
+            (255, 235, 170),
+        )
         screen.blit(minutes_text, (20, 64))

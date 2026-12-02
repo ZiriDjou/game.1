@@ -3,7 +3,7 @@ import pygame
 
 from settings import ASSETS_DIR
 
-FRAME_HEIGHT = 50
+FRAME_HEIGHT = 90
 FRAMES_PER_STEP = 8
 PLACEHOLDER_COLORS = {
     "tickler": (230, 120, 60),
