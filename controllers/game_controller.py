@@ -21,6 +21,8 @@ from views.reward_view import RewardView
 from views.menu_view import MenuView
 from views.exit_door_view import ExitDoorView
 from views.level_transition_view import LevelTransitionView
+from systems.tutorial_loader import TutorialLoader
+from views.tutorial_view import TutorialView
 
 
 TRANSITION_DURATION = 180
@@ -38,6 +40,8 @@ class GameController:
         self.input_controller = InputController()
         self.combat = CombatSystem()
         self.level_loader = LevelLoader()
+        self.tutorial_steps = TutorialLoader().load()
+        self.tutorial_step_index = 0
         self.current_level_id = None
         self.transition_target = None
         self.transition_frame = 0
@@ -56,6 +60,7 @@ class GameController:
         self.reward_view=RewardView()
         self.obstacle_view = ObstacleView()
         self.hud_view = HUDView()
+        self.tutorial_view = TutorialView()
         self.background_view = self.theme.create_background_view()
         self.game_over_view = GameOverView()
         self.menu_view = MenuView(self.background_view, self.camera)
@@ -92,6 +97,10 @@ class GameController:
         self.camera.update(self.hero.rect)
         self.game_over = False
 
+    def _begin_tutorial(self):
+        self.reset()
+        self.tutorial_step_index = 0
+        self.state = "tutorial"
 
     def handle_events(self):
         for event in pygame.event.get():
@@ -111,8 +120,7 @@ class GameController:
                 elif self.state == "story":
                     action = self.menu_view.story_action_at(event.pos)
                     if action == "continue":
-                        self.reset()
-                        self.state = "playing"
+                        self._begin_tutorial()
 
             if (
                 event.type == pygame.KEYDOWN
@@ -121,18 +129,26 @@ class GameController:
             ):
                 self.state = "story"
 
-            if (
+            elif (
                 event.type == pygame.KEYDOWN
                 and event.key == pygame.K_RETURN
                 and self.state == "story"
             ):
-                self.reset()
-                self.state = "playing"
+                self._begin_tutorial()
+
+            elif (
+                event.type == pygame.KEYDOWN
+                and event.key == pygame.K_RETURN
+                and self.state == "tutorial"
+            ):
+                self.tutorial_step_index += 1
+                if self.tutorial_step_index >= len(self.tutorial_steps):
+                    self.state = "playing"
 
             if (
                 event.type == pygame.KEYDOWN
                 and event.key == pygame.K_j
-                and self.state == "playing"
+                and self.state in ("playing", "tutorial")
                 and not self.game_over
             ):
                 bullet = self.hero.shoot()
@@ -167,7 +183,7 @@ class GameController:
                 self.transition_target = None
             return
 
-        if self.state != "playing" or self.game_over:
+        if self.state not in ("playing", "tutorial") or self.game_over:
             return
         solids = [obstacle.rect for obstacle in self.obstacles.members]
 
@@ -252,6 +268,14 @@ class GameController:
         self.projectile.draw(self.screen,self.camera,self.projectile_view)
 
         self.hud_view.draw(self.screen, self.hero, self.required_minutes)
+
+        if self.state == "tutorial":
+            self.tutorial_view.draw(
+                self.screen,
+                self.tutorial_steps[self.tutorial_step_index],
+                self.tutorial_step_index,
+                len(self.tutorial_steps),
+            )
 
         if self.game_over:
             self.game_over_view.draw(self.screen)

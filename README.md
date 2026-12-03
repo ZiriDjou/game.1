@@ -22,3 +22,15 @@ The chosen story direction is an unexpected, delayed reveal. we do not decide or
 The player runs, jumps, shoots using th J button, gets hit which means takes damage and collects the minutes after the monsters drop em
 
 The monsters walk, get damage, and give damage when they get touched and drop minutes when they die.
+
+## Tutorial
+
+Start the game with `python main.py`, choose **PLAY**, then continue past the story
+screen. The tutorial loads its prompts from `data/tutorial/tutorial.json` and runs
+on the currently selected level, so you can practice the real game controls:
+
+- Move with the Left/Right Arrow keys or A/D.
+- Jump with Space, Up Arrow, or W.
+- Shoot with J.
+- Press Enter to advance each tutorial prompt; Enter on the final prompt starts
+  the selected level.
