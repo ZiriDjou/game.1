@@ -1,0 +1,24 @@
+{
+  "steps": [
+    {
+      "title": "Welcome to the hands-on tutorial",
+      "instruction": "The world is live, so you can practice the real game controls here. Press Enter to begin."
+    },
+    {
+      "title": "Move",
+      "instruction": "Move Ava left and right with the Left and Right Arrow keys or A and D. Try moving, then press Enter."
+    },
+    {
+      "title": "Jump",
+      "instruction": "Jump with Space, the Up Arrow, or W. You can move while jumping. Try it, then press Enter."
+    },
+    {
+      "title": "Shoot",
+      "instruction": "Face a monster and press J to shoot. Defeated monsters drop Lost Minutes; avoid touching them. Press Enter when ready."
+    },
+    {
+      "title": "Tutorial complete",
+      "instruction": "You are ready to explore. Press Enter to start the selected level."
+    }
+  ]
+}
